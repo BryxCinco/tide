@@ -54,6 +54,7 @@ const TOOL_ACTIONS = {
   getStreakInfo: { label: 'View Insights', route: '/(tabs)/insights', icon: 'Flame' },
   getQuestStreak: { label: 'View Insights', route: '/(tabs)/insights', icon: 'Flame' },
   getLevelInfo: { label: 'View Profile', route: '/(tabs)/profile', icon: 'Trophy' },
+  getWaveStats: { label: 'View Wave Stats', route: '/(tabs)/insights', icon: 'Waves' },
 
   suggestActivity: { label: 'View Activities', route: '/activities', icon: 'Layers' },
   suggestTideQuest: { label: 'View Quests', route: '/', icon: 'Sparkles', isDone: (r) => r.added === true },

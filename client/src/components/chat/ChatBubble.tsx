@@ -28,32 +28,45 @@ const USER_BUBBLE_GRADIENT = [ocean.lagoon, '#0891B2'] as const;
 const BUBBLE_BLUR: ViewStyle =
   Platform.OS === 'web' ? ({ backdropFilter: 'blur(14px)', WebkitBackdropFilter: 'blur(14px)' } as unknown as ViewStyle) : {};
 
-/** The "View in Tasks"-style card(s) a reply can carry when the AI actually did something —
- * a one-line summary of what happened plus a button straight to the relevant screen. */
+/** A receipt for something the coach actually did (added a task, started a timer, read your
+ * Wave Stats…): a "Done" mark, what happened as the headline, and a button to the screen
+ * where it shows up. No transition-colors (it gets caught mid-way by the theme toggle). */
 function ChatActionCard({ action }: { action: ChatAction }) {
   const themeColors = useThemeColors();
   const teal = themeColors.brand.tideTeal;
 
   return (
-    <Pressable
-      onPress={() => router.push(action.route as never)}
-      className="mt-2 flex-row items-center gap-3 self-stretch rounded-2xl border border-subtle bg-surface px-3 py-2.5 transition-colors hover:border-tide-teal/40"
+    <View
+      className="mt-2.5 flex-row items-center gap-3 self-stretch rounded-2xl border px-3 py-2.5"
+      style={{ backgroundColor: hexToRgba(teal, 0.07), borderColor: hexToRgba(teal, 0.22) }}
     >
-      <View className="h-9 w-9 items-center justify-center rounded-xl" style={{ backgroundColor: hexToRgba(teal, 0.12) }}>
+      <View className="h-9 w-9 items-center justify-center rounded-xl" style={{ backgroundColor: hexToRgba(teal, 0.16) }}>
         <Icon name={(action.icon as IconName) ?? 'Sparkles'} size={16} color={teal} />
       </View>
       <View className="flex-1" style={{ minWidth: 0 }}>
-        <Text variant="body" color="primary" className="text-[14px] font-semibold" numberOfLines={1}>
-          {action.label}
-        </Text>
-        {action.summary && (
-          <Text variant="body" color="muted" className="text-[12px]" numberOfLines={2}>
-            {action.summary}
+        <View className="flex-row items-center gap-1">
+          <Icon name="CircleCheck" size={11} color={teal} />
+          <Text variant="label" className="text-[10px]" style={{ color: teal, letterSpacing: 0.8 }}>
+            Done
           </Text>
-        )}
+        </View>
+        <Text variant="body" color="primary" className="text-[13.5px] font-semibold leading-[18px]" numberOfLines={2}>
+          {action.summary || action.label}
+        </Text>
       </View>
-      <Icon name="ArrowUpRight" size={16} color={themeColors.text.muted} />
-    </Pressable>
+      <Pressable
+        onPress={() => router.push(action.route as never)}
+        accessibilityRole="button"
+        accessibilityLabel={action.label}
+        className="flex-row items-center gap-1 rounded-full px-3 py-1.5"
+        style={{ backgroundColor: teal }}
+      >
+        <Text variant="body" className="text-[12px] font-semibold" style={{ color: '#FFFFFF' }}>
+          {action.label.replace(/^View in |^View |^Open /, '')}
+        </Text>
+        <Icon name="ArrowUpRight" size={13} color="#FFFFFF" />
+      </Pressable>
+    </View>
   );
 }
 

@@ -4,7 +4,28 @@ import { View } from 'react-native';
 import Animated, { Easing, useAnimatedStyle, useSharedValue, withRepeat, withTiming } from 'react-native-reanimated';
 
 import { gradientDirections, gradients } from '../../utils/gradients';
-import { Icon } from '../ui';
+import Svg, { Defs, LinearGradient as SvgGradient, Path, Stop } from 'react-native-svg';
+
+/** The coach's mark: TIDE's curling wave (same silhouette as the Tsunami wave and the logo
+ * badge) with a small spark for "AI", in white on the aurora gradient. 64×64 artwork. */
+const CURL =
+  'M6 54 C 9 41, 14 29, 24 21 C 33 14, 46 13, 53 21 C 58 27, 55 35, 47.5 35.5 C 41.5 36, 39 30.5, 42.5 26.5 C 36 27, 32 33, 33.5 40 C 35 47, 43 51, 58 51 L 58 54 Z';
+const SPARK = 'M0 -10 C 1.2 -3, 3 -1.2, 10 0 C 3 1.2, 1.2 3, 0 10 C -1.2 3, -3 1.2, -10 0 C -3 -1.2, -1.2 -3, 0 -10 Z';
+
+function CoachMark({ size }: { size: number }) {
+  return (
+    <Svg width={size} height={size} viewBox="0 0 64 64">
+      <Defs>
+        <SvgGradient id="coach-foam" x1="0" y1="0" x2="1" y2="1">
+          <Stop offset="0" stopColor="#FFFFFF" />
+          <Stop offset="1" stopColor="#CCFBF1" />
+        </SvgGradient>
+      </Defs>
+      <Path d={CURL} fill="url(#coach-foam)" transform="translate(2 4) scale(0.9)" />
+      <Path d={SPARK} fill="#FFFFFF" transform="translate(47 15) scale(0.62)" />
+    </Svg>
+  );
+}
 
 export interface AIAvatarProps {
   size?: number;
@@ -18,7 +39,7 @@ export interface AIAvatarProps {
   shape?: 'circle' | 'squircle';
 }
 
-/** The AI Coach's identity mark: a Sparkles glyph on TIDE's aurora gradient. */
+/** The AI Coach's identity mark: TIDE's curling wave + a spark on the aurora gradient. */
 export function AIAvatar({ size = 32, pulse = false, shape = 'circle' }: AIAvatarProps) {
   const halo = useSharedValue(0);
   const radius = shape === 'circle' ? size / 2 : size * 0.32;
@@ -67,7 +88,7 @@ export function AIAvatar({ size = 32, pulse = false, shape = 'circle' }: AIAvata
           {...gradientDirections.diagonal}
           style={{ flex: 1, alignItems: 'center', justifyContent: 'center', borderRadius: radius }}
         >
-          <Icon name="Sparkles" size={size * 0.48} color="#FFFFFF" />
+          <CoachMark size={size} />
         </LinearGradient>
       </View>
     </View>

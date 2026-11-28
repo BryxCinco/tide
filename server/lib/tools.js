@@ -1190,6 +1190,9 @@ toolHandlers.getWaveStats = async ({ userId, timezone }) => {
   const next = WAVE_STEPS.find((s) => s.at > today.score);
   const weekAverage = Math.round((days.reduce((sum, d) => sum + d.score, 0) / days.length) * 10) / 10;
   return {
+    message: next
+      ? `Today: ${today.score} done (${today.level}) · ${next.at - today.score} more for ${next.level}`
+      : `Today: ${today.score} done (${today.level})`,
     levels: 'calm 0-1, low 2-3, mid 4-5, high 6-9, tsunami 10+ things finished in a day',
     days: days.map((d) => ({
       date: d.date,
