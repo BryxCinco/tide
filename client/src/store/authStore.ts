@@ -4,6 +4,7 @@ import { AUTH_REFRESH_KEY, AUTH_TOKEN_KEY, AUTH_USER_KEY, getApiErrorMessage, on
 import { authService, mapProfileToUser } from '../services/auth.service';
 import {
   onGoogleSignIn,
+  onGoogleSignInError,
   onGoogleTokenRefresh,
   setSupabasePassword,
   signInWithGoogle,
@@ -13,6 +14,7 @@ import { profileService, type UpdateProfilePayload } from '../services/profile.s
 import type { User } from '../types/user';
 import { setGuestMode, setHasAuthToken } from '../utils/authFlags';
 import { guestStorage } from '../utils/guestStorage';
+import { describeOAuthError } from '../utils/oauthError';
 import { storage } from '../utils/storage';
 import { useActivityStore } from './activityStore';
 import { useJournalStore } from './journalStore';
@@ -443,6 +445,8 @@ onUnauthorized(() => {
 // See googleAuth.service.ts's onGoogleSignIn/onAuthStateChange comment — this is the one
 // place that actually completes a Google sign-in, on both platforms.
 onGoogleSignIn((tokens) => useAuthStore.getState().completeGoogleSignIn(tokens));
+// The redirect leg failed (bad/expired code, missing PKCE verifier, ?error=…): show why.
+onGoogleSignInError((message) => useAuthStore.setState({ error: describeOAuthError(message), isLoading: false }));
 
 // Keeps our own copy of the Google session's access token current if supabase-js silently
 // rotates it later — see onGoogleTokenRefresh's own comment for why this exists. Deliberately

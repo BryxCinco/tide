@@ -5,7 +5,10 @@ import { Platform, View } from 'react-native';
 import { useAuthStore } from '../../store/authStore';
 import { Button, Loader, Text } from '../ui';
 
-const TIMEOUT_MS = 10000;
+// Generous on purpose: after the code exchange the app still waits on the API's /auth/me,
+// and a cold-starting serverless backend can take well over 10s. Real failures no longer
+// wait for this at all — they arrive as `error` (see googleAuth.service.ts).
+const TIMEOUT_MS = 30000;
 
 export interface OAuthCallbackScreenProps {
   /** Tells app/_layout.tsx to stop rendering this and go back to the normal navigator —
@@ -38,6 +41,7 @@ export function OAuthCallbackScreen({ onResolved }: OAuthCallbackScreenProps) {
   const isAuthenticated = useAuthStore((s) => s.isAuthenticated);
   const error = useAuthStore((s) => s.error);
   const clearError = useAuthStore((s) => s.clearError);
+  const loginWithGoogle = useAuthStore((s) => s.loginWithGoogle);
   const [timedOut, setTimedOut] = useState(false);
 
   useEffect(() => {
@@ -72,16 +76,28 @@ export function OAuthCallbackScreen({ onResolved }: OAuthCallbackScreenProps) {
     router.replace('/(auth)/login');
   };
 
+  const handleTryAgain = async () => {
+    clearError();
+    cleanUrl();
+    setTimedOut(false);
+    await loginWithGoogle();
+  };
+
   if (error || timedOut) {
     return (
-      <View className="flex-1 items-center justify-center gap-4 bg-base px-8">
-        <Text variant="h2" color="primary" className="text-center">
-          Sign-in didn&apos;t complete
-        </Text>
-        <Text variant="body" color="muted" className="text-center">
-          {error ?? "This is taking longer than expected — the connection may have dropped."}
-        </Text>
-        <Button title="Back to Login" variant="primary" onPress={handleBackToLogin} className="mt-2" />
+      <View className="flex-1 items-center justify-center bg-base px-8">
+        <View className="w-full max-w-[420px] items-center gap-3">
+          <Text variant="h2" color="primary" className="text-center">
+            Sign-in didn&apos;t complete
+          </Text>
+          <Text variant="body" color="muted" className="text-center">
+            {error ?? "We couldn't reach the server in time. Check your connection and try again."}
+          </Text>
+          <View className="mt-3 w-full gap-2.5">
+            <Button title="Try again with Google" icon="RotateCcw" variant="primary" fullWidth onPress={handleTryAgain} />
+            <Button title="Back to Login" variant="ghost" fullWidth onPress={handleBackToLogin} />
+          </View>
+        </View>
       </View>
     );
   }

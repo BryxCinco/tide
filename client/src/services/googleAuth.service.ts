@@ -14,6 +14,26 @@ type GoogleSignInHandler = (tokens: GoogleSessionTokens) => Promise<void>;
 type GoogleTokenRefreshHandler = (accessToken: string) => void;
 
 let handleGoogleSignIn: GoogleSignInHandler = async () => {};
+
+/** Failures of the web redirect leg (code exchange, or an ?error= from Supabase/Google). Before
+ * this existed they were swallowed and the callback screen could only time out with a
+ * generic "didn't complete" message. Buffered until authStore registers its handler. */
+type GoogleSignInErrorHandler = (message: string) => void;
+let handleGoogleSignInError: GoogleSignInErrorHandler | null = null;
+let pendingSignInError: string | null = null;
+function reportSignInError(message: string): void {
+  console.log('[OAuth Debug] Google sign-in failed:', message);
+  if (handleGoogleSignInError) handleGoogleSignInError(message);
+  else pendingSignInError = message;
+}
+
+export function onGoogleSignInError(handler: GoogleSignInErrorHandler): void {
+  handleGoogleSignInError = handler;
+  if (pendingSignInError) {
+    handler(pendingSignInError);
+    pendingSignInError = null;
+  }
+}
 let handleGoogleTokenRefresh: GoogleTokenRefreshHandler = () => {};
 
 /**
@@ -101,7 +121,10 @@ supabase.auth.onAuthStateChange((event, session) => {
  * and would wrongly run Google sign-in completion off a recovery code.
  */
 if (Platform.OS === 'web' && typeof window !== 'undefined' && window.location.pathname !== '/reset-password') {
-  const code = new URLSearchParams(window.location.search).get('code');
+  const search = new URLSearchParams(window.location.search);
+  const code = search.get('code');
+  const redirectError = search.get('error_description') ?? search.get('error');
+  if (redirectError && !code) reportSignInError(redirectError);
   if (code) {
     console.log('[OAuth Debug] (web) manual exchangeCodeForSession starting for code:', `${code.slice(0, 12)}...`);
     supabase.auth.exchangeCodeForSession(code).then(({ data, error }) => {
@@ -109,7 +132,10 @@ if (Platform.OS === 'web' && typeof window !== 'undefined' && window.location.pa
         '[OAuth Debug] (web) manual exchangeCodeForSession result:',
         error ? `error: ${error.message}` : 'success',
       );
-      if (error || !data.session) return; // Left for OAuthCallbackScreen's own 10s timeout to surface.
+      if (error || !data.session) {
+        reportSignInError(error?.message ?? 'No session returned from Google sign-in.');
+        return;
+      }
       handleGoogleSignIn({
         accessToken: data.session.access_token,
         refreshToken: data.session.refresh_token ?? null,
