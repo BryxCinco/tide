@@ -3,7 +3,7 @@ import { Image } from 'react-native';
 // Fixed aspect ratios for these bundled, never-changing assets — see AuthLogo.tsx's matching
 // comment for why this is hardcoded rather than measured via Image.getSize().
 const MARK_ASPECT = 1; // assets/logo-mark.png (1024×1024, the clock-wave-book badge)
-const WORDMARK_ASPECT = 912 / 448; // assets/logo-wordmark.png (calligraphy "Tide", badge as the i-dot)
+const WORDMARK_ASPECT = 1173 / 620; // assets/logo-wordmark.png (Harlow "Tide" + waves, badge as the i-dot)
 
 export interface SidebarLogoProps {
   /** Rail mode (Sidebar's icon-only collapsed state, 72px wide) — too narrow for the
