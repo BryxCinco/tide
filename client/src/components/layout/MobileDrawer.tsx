@@ -139,7 +139,7 @@ export function MobileDrawer() {
             {/* FIXED TOP — brand + close, then the account card. */}
             <View className="shrink-0 px-4 pt-5">
               <View className="flex-row items-center justify-between pl-1">
-                <SidebarLogo width={96} />
+                <SidebarLogo width={120} />
                 <Pressable
                   onPress={animateClose}
                   hitSlop={8}

@@ -88,7 +88,7 @@ export default function LoginScreen() {
         >
           <View className="w-full self-center" style={{ maxWidth: 400 }}>
             <View className="mb-10 items-center">
-              <AuthLogo width={180} />
+              <AuthLogo width={240} />
               <Text variant="body" color="muted" className="mt-2 text-center">
                 Your Personal Productivity Coach
               </Text>

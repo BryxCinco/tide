@@ -3,7 +3,6 @@ import { create } from 'zustand';
 import { AUTH_REFRESH_KEY, AUTH_TOKEN_KEY, AUTH_USER_KEY, getApiErrorMessage, onTokenRefreshed, onUnauthorized, registerTokenGetter } from '../services/api';
 import { authService, mapProfileToUser } from '../services/auth.service';
 import {
-  hasOnlyGoogleIdentity,
   onGoogleSignIn,
   onGoogleTokenRefresh,
   setSupabasePassword,
@@ -83,6 +82,8 @@ interface AuthState {
   /** SetPasswordModal's "Skip for now" (and its backdrop/close) — just marks this user as
    * prompted without setting anything. */
   skipPasswordSetup: () => Promise<void>;
+  /** Opens the optional "Set a password" form (Profile, Google-only accounts). */
+  openPasswordSetup: () => void;
   loginAsGuest: () => Promise<void>;
   linkGuestToAccount: (name: string, email: string, password: string) => Promise<void>;
   logout: () => Promise<void>;
@@ -248,17 +249,9 @@ export const useAuthStore = create<AuthState>()((set, get) => ({
       console.log('[OAuth Debug] authStore state after completeGoogleSignIn:', useAuthStore.getState());
       console.log('[OAuth Debug] completeGoogleSignIn end (success).');
 
-      // Supplementary, not part of sign-in itself — a failure here (network hiccup, whatever)
-      // just means the prompt doesn't show this time, not a failed sign-in. Fired after the
-      // state above so the main app is already showing before this resolves.
-      try {
-        const alreadyPrompted = await storage.getItem(passwordPromptedKey(user.id));
-        if (!alreadyPrompted && (await hasOnlyGoogleIdentity())) {
-          set({ needsPasswordSetup: true });
-        }
-      } catch (err) {
-        console.log('[OAuth Debug] password-setup check failed (non-fatal):', err);
-      }
+      // No post-sign-in "Set a password" prompt any more: popping a form right after Google
+      // sign-in made the login look unfinished. Google-only accounts can set one any time
+      // from Profile (openPasswordSetup).
     } catch (err) {
       console.log('[OAuth Debug] completeGoogleSignIn FAILED:', err);
       // Not re-thrown — there's no caller left waiting on a promise by the time this runs
@@ -274,6 +267,8 @@ export const useAuthStore = create<AuthState>()((set, get) => ({
     if (user) await storage.setItem(passwordPromptedKey(user.id), 'true');
     set({ needsPasswordSetup: false });
   },
+
+  openPasswordSetup: () => set({ needsPasswordSetup: true }),
 
   skipPasswordSetup: async () => {
     const user = get().user;

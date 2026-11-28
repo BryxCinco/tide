@@ -10,11 +10,10 @@ import { setPasswordSchema, type SetPasswordForm } from '../../utils/validation'
 import { Button, Input, Modal, Text } from '../ui';
 
 /**
- * Prompted once, right after a Google sign-in completes, for any account that only has a
- * Google identity (see authStore's completeGoogleSignIn + googleAuth.service.ts's
- * hasOnlyGoogleIdentity). Mounted once in app/_layout.tsx (same pattern as Toast) so it can
- * appear regardless of which screen the user lands on post-sign-in — driven entirely by
- * authStore's `needsPasswordSetup`, no props needed.
+ * Optional "Set a password" form for Google-only accounts, opened from Profile (authStore's
+ * openPasswordSetup). It used to pop up right after Google sign-in, which made the login look
+ * unfinished — it is never shown unasked now. Mounted once in app/_layout.tsx, driven by
+ * authStore's `needsPasswordSetup`.
  */
 export function SetPasswordModal() {
   const needsPasswordSetup = useAuthStore((s) => s.needsPasswordSetup);
@@ -54,7 +53,7 @@ export function SetPasswordModal() {
     <Modal
       visible={needsPasswordSetup}
       onClose={handleSkip}
-      title="Set a password for faster sign-in"
+      title="Set a password"
       icon="Lock"
       size="sm"
       footer={
@@ -62,7 +61,7 @@ export function SetPasswordModal() {
           <Button title="Set Password" variant="primary" size="lg" fullWidth loading={isSaving} onPress={handleSubmit(onSubmit)} />
           <Pressable onPress={handleSkip} hitSlop={8} className="items-center">
             <Text variant="caption" color="muted" className="normal-case tracking-normal">
-              Skip for now
+              Not now
             </Text>
           </Pressable>
         </View>
@@ -70,7 +69,7 @@ export function SetPasswordModal() {
     >
       <View className="gap-5">
         <Text variant="body" color="secondary">
-          You can still use Google anytime.
+          Optional — lets you also sign in with your email and password. Google sign-in keeps working.
         </Text>
 
         <View className="gap-4">

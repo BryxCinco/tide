@@ -94,7 +94,7 @@ export function Sidebar({ collapsed: forcedCollapsed = false }: SidebarProps) {
             <SidebarLogo collapsed />
           ) : (
             <View>
-              <SidebarLogo width={104} />
+              <SidebarLogo width={132} />
               <Text variant="label" className="mt-1.5" style={{ color: palette.sectionLabel, letterSpacing: 1.2 }}>
                 Productivity Coach
               </Text>

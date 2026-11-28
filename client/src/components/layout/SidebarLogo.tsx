@@ -2,8 +2,8 @@ import { Image } from 'react-native';
 
 // Fixed aspect ratios for these bundled, never-changing assets — see AuthLogo.tsx's matching
 // comment for why this is hardcoded rather than measured via Image.getSize().
-const MARK_ASPECT = 950 / 958; // assets/logo-mark.png
-const WORDMARK_ASPECT = 899 / 338; // assets/logo-wordmark.png
+const MARK_ASPECT = 1; // assets/logo-mark.png (1024×1024, the clock-wave-book badge)
+const WORDMARK_ASPECT = 912 / 448; // assets/logo-wordmark.png (calligraphy "Tide", badge as the i-dot)
 
 export interface SidebarLogoProps {
   /** Rail mode (Sidebar's icon-only collapsed state, 72px wide) — too narrow for the
@@ -18,7 +18,7 @@ export interface SidebarLogoProps {
 /**
  * Brand mark for Sidebar.tsx's fixed top section, replacing the old plain "TIDE" text (and,
  * collapsed, a single "T" letter). Two different bundled images rather than one image scaled
- * two ways: logo-wordmark.png's "TiDE" lettering would be illegible shrunk down to rail width,
+ * two ways: logo-wordmark.png's script lettering would be illegible shrunk down to rail width,
  * so the collapsed state uses logo-mark.png (the circular icon alone, no text) instead.
  */
 export function SidebarLogo({ collapsed = false, width = 120 }: SidebarLogoProps) {

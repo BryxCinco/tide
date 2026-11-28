@@ -24,6 +24,8 @@ import { useAuth } from '@/hooks/useAuth';
 import { useThemeColors } from '@/hooks/useThemeColors';
 import { LANGUAGES, useTranslation } from '@/i18n';
 import { reportApiError } from '@/services/api';
+import { hasOnlyGoogleIdentity } from '@/services/googleAuth.service';
+import { useAuthStore } from '@/store/authStore';
 import { useSettingsStore } from '@/store/settingsStore';
 import { useStreakStore } from '@/store/streakStore';
 import { useThemeStore } from '@/store/themeStore';
@@ -64,6 +66,20 @@ function TimeFormatSegmented({ value, onChange }: { value: '12h' | '24h'; onChan
 
 export default function ProfileScreen() {
   const { logout, isGuest } = useAuth();
+  const openPasswordSetup = useAuthStore((s) => s.openPasswordSetup);
+  // A Google-only account has no password yet, so "Change password" can't verify the current
+  // one — offer "Set a password" instead (the optional form that used to pop up at sign-in).
+  const [googleOnly, setGoogleOnly] = useState(false);
+  useEffect(() => {
+    if (isGuest) return;
+    let alive = true;
+    hasOnlyGoogleIdentity()
+      .then((only) => alive && setGoogleOnly(only))
+      .catch(() => undefined);
+    return () => {
+      alive = false;
+    };
+  }, [isGuest]);
   const [isDeletingAccount, setIsDeletingAccount] = useState(false);
   const themeColors = useThemeColors();
   const { t } = useTranslation();
@@ -236,7 +252,11 @@ export default function ProfileScreen() {
             <View className="gap-2.5 lg:flex-1 lg:gap-3">
               <SettingsSection title={t('profile.account')} icon="User" color={ocean.lagoon} index={7}>
                 <SettingsItem icon="User" label={t('profile.editProfile')} onPress={() => setEditVisible(true)} />
-                <SettingsItem icon="Lock" label={t('profile.changePassword')} onPress={() => setChangePasswordVisible(true)} />
+                {googleOnly ? (
+                  <SettingsItem icon="Lock" label="Set a password" onPress={openPasswordSetup} />
+                ) : (
+                  <SettingsItem icon="Lock" label={t('profile.changePassword')} onPress={() => setChangePasswordVisible(true)} />
+                )}
               </SettingsSection>
 
               <SettingsSection title={t('profile.data')} icon="Database" color={ocean.surf} index={8}>
