@@ -288,6 +288,15 @@ const tools = [
   {
     type: 'function',
     function: {
+      name: 'getWaveStats',
+      description:
+        "Get the user's Wave Stats for the last 7 days: how many things they finished each day (tasks, quests, journal entries, focus sessions — each counts 1), that day's wave level (calm, low, mid, high, tsunami), the weekly average, and how many more they need today to reach the next level. Use it for questions about their productivity, progress, this week, or to motivate a next step.",
+      parameters: { type: 'object', properties: {}, required: [] },
+    },
+  },
+  {
+    type: 'function',
+    function: {
       name: 'getLevelInfo',
       description: "Get the user's current level, total XP, and progress toward the next level.",
       parameters: { type: 'object', properties: {}, required: [] },
@@ -1160,6 +1169,46 @@ toolHandlers.suggestTasks = async ({ userId, count }) => {
     message: suggestions.length
       ? suggestions.map((s) => `${s.title} — ${s.reason}`).join(' / ')
       : "I don't see enough to go on yet — try logging a session or writing a journal entry first.",
+  };
+};
+
+// Wave Stats for the coach — same numbers the Insights/Dashboard tile shows (lib/waves.js).
+const WAVE_STEPS = [
+  { level: 'low', at: 2 },
+  { level: 'mid', at: 4 },
+  { level: 'high', at: 6 },
+  { level: 'tsunami', at: 10 },
+];
+
+toolHandlers.getWaveStats = async ({ userId, timezone }) => {
+  const { getWaves } = require('./insightsService');
+  const { localKey, tzOffsetMinutes } = require('./localDay');
+  const { waveLevel } = require('./waves');
+  const tz = tzOffsetMinutes(timezone || 'Asia/Manila');
+  const days = await getWaves(userId, 7, localKey(new Date().toISOString(), tz), tz);
+  const today = days[days.length - 1];
+  const next = WAVE_STEPS.find((s) => s.at > today.score);
+  const weekAverage = Math.round((days.reduce((sum, d) => sum + d.score, 0) / days.length) * 10) / 10;
+  return {
+    levels: 'calm 0-1, low 2-3, mid 4-5, high 6-9, tsunami 10+ things finished in a day',
+    days: days.map((d) => ({
+      date: d.date,
+      weekday: d.label,
+      count: d.score,
+      level: d.level,
+      tasks: d.tasks,
+      quests: d.quests,
+      journal: d.journal,
+      sessions: d.sessions,
+    })),
+    today: {
+      count: today.score,
+      level: today.level,
+      nextLevel: next ? next.level : null,
+      needed: next ? next.at - today.score : 0,
+    },
+    weekAverage,
+    weekLevel: waveLevel(Math.round(weekAverage)),
   };
 };
 

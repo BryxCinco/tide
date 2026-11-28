@@ -27,3 +27,10 @@ describe('windowBounds', () => {
     expect(b.keys).toEqual(['2026-11-28']);
   });
 });
+
+describe('tzOffsetMinutes (IANA zone → minutes east of UTC)', () => {
+  const { tzOffsetMinutes } = require('../../lib/localDay');
+  test('Asia/Manila is +480', () => expect(tzOffsetMinutes('Asia/Manila', new Date('2026-11-28T12:00:00Z'))).toBe(480));
+  test('UTC is 0', () => expect(tzOffsetMinutes('UTC')).toBe(0));
+  test('an unknown zone falls back to 0', () => expect(tzOffsetMinutes('Not/AZone')).toBe(0));
+});

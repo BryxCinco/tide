@@ -38,4 +38,26 @@ function previousWindow(days, endKey, tz = 0) {
   return windowBounds(days, prevEndKey, tz);
 }
 
-module.exports = { parseTz, localKey, dateKeysInRange, windowBounds, previousWindow };
+/** Minutes east of UTC for an IANA zone (e.g. "Asia/Manila" → 480) at `date`. The AI Coach
+ * gets the user's IANA zone, while insights take a minute offset. Unknown zone → 0 (UTC). */
+function tzOffsetMinutes(timeZone, date = new Date()) {
+  try {
+    const parts = new Intl.DateTimeFormat('en-US', {
+      timeZone,
+      hourCycle: 'h23',
+      year: 'numeric',
+      month: '2-digit',
+      day: '2-digit',
+      hour: '2-digit',
+      minute: '2-digit',
+    }).formatToParts(date);
+    const get = (type) => Number(parts.find((p) => p.type === type).value);
+    const asUtc = Date.UTC(get('year'), get('month') - 1, get('day'), get('hour'), get('minute'));
+    const wholeMinute = Math.floor(date.getTime() / 60000) * 60000;
+    return Math.round((asUtc - wholeMinute) / 60000);
+  } catch {
+    return 0;
+  }
+}
+
+module.exports = { parseTz, localKey, dateKeysInRange, windowBounds, previousWindow, tzOffsetMinutes };
