@@ -372,11 +372,13 @@ async function getWaves(userId, days, endKey, tz = 0) {
   if (journalRes.error) throw new Error(journalRes.error.message);
 
   const focus = {};
+  const sessions = {};
   const activities = {};
   for (const row of sessionsRes.data || []) {
     if (!row.ended_at) continue;
     const key = localKey(row.ended_at, tz);
     focus[key] = (focus[key] || 0) + (row.duration_seconds || 0);
+    sessions[key] = (sessions[key] || 0) + 1;
     (activities[key] || (activities[key] = new Set())).add(row.activity_name || 'Other');
   }
   const journal = {};
@@ -389,6 +391,7 @@ async function getWaves(userId, days, endKey, tz = 0) {
   return keys.map((date) => {
     const counts = {
       focusSeconds: focus[date] || 0,
+      sessions: sessions[date] || 0,
       tasks: done.tasks[date] || 0,
       quests: done.quests[date] || 0,
       journal: journal[date] || 0,

@@ -3,14 +3,14 @@ import { test } from 'node:test';
 
 import { averageLevel, waveLevel } from './waves.ts';
 
-test('no days → a calm low tide', () => {
-  assert.deepEqual(averageLevel([]), { score: 0, level: 'low' });
+test('no days → calm', () => {
+  assert.deepEqual(averageLevel([]), { score: 0, level: 'calm' });
 });
 
-test('average of 80, 80, 20 is 60 → high', () => {
-  assert.deepEqual(averageLevel([{ score: 80 }, { score: 80 }, { score: 20 }]), { score: 60, level: 'high' });
+test('the week is the average count per day: 10, 10, 1 → 7 → high', () => {
+  assert.deepEqual(averageLevel([{ score: 10 }, { score: 10 }, { score: 1 }]), { score: 7, level: 'high' });
 });
 
-test('client thresholds match the server: 24 low, 25 mid, 50 high, 80 tsunami', () => {
-  assert.deepEqual([24, 25, 49, 50, 79, 80].map(waveLevel), ['low', 'mid', 'mid', 'high', 'high', 'tsunami']);
+test('client thresholds match the server: 2 low, 4 mid, 6 high, 10 tsunami', () => {
+  assert.deepEqual([0, 1, 2, 3, 4, 5, 6, 9, 10].map(waveLevel), ['calm', 'calm', 'low', 'low', 'mid', 'mid', 'high', 'high', 'tsunami']);
 });

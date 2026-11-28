@@ -115,17 +115,18 @@ export interface InsightsData {
 }
 
 /** Wave Stats: a day's productivity as a wave — see server/lib/waves.js for the score. */
-export type WaveLevel = 'low' | 'mid' | 'high' | 'tsunami';
+export type WaveLevel = 'calm' | 'low' | 'mid' | 'high' | 'tsunami';
 
 export interface WaveDay {
   /** Local "YYYY-MM-DD". */
   date: string;
   /** Weekday, e.g. "Mon". */
   label: string;
-  /** 0–100. */
+  /** Things finished that day: tasks + quests + journal entries + focus sessions. */
   score: number;
   level: WaveLevel;
   focusSeconds: number;
+  sessions: number;
   tasks: number;
   quests: number;
   journal: number;

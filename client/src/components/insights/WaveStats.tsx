@@ -25,16 +25,15 @@ export interface WaveStatsProps {
 }
 
 const PLACEHOLDER: WaveDay[] = Array.from({ length: 7 }, (_, i) => ({
-  date: `p${i}`, label: '', score: 0, level: 'low', focusSeconds: 0, tasks: 0, quests: 0, journal: 0, activities: 0,
+  date: `p${i}`, label: '', score: 0, level: 'calm', focusSeconds: 0, sessions: 0, tasks: 0, quests: 0, journal: 0, activities: 0,
 }));
 
 function breakdown(day: WaveDay): string {
   const parts = [
-    day.focusSeconds > 0 ? `${formatDuration(day.focusSeconds)} focus` : null,
+    day.sessions ? `${day.sessions} ${day.sessions === 1 ? 'session' : 'sessions'} (${formatDuration(day.focusSeconds)})` : null,
     day.tasks ? `${day.tasks} ${day.tasks === 1 ? 'task' : 'tasks'}` : null,
     day.quests ? `${day.quests} ${day.quests === 1 ? 'quest' : 'quests'}` : null,
-    day.journal ? 'journaled' : null,
-    day.activities ? `${day.activities} ${day.activities === 1 ? 'activity' : 'activities'}` : null,
+    day.journal ? `${day.journal} journal ${day.journal === 1 ? 'entry' : 'entries'}` : null,
   ].filter(Boolean);
   return parts.length ? parts.join(' · ') : 'A calm day — nothing logged';
 }
@@ -84,7 +83,7 @@ export function WaveStats({ refreshKey = 0, index = 0, className, compact = fals
       <View className="gap-3">
         <View className="flex-row flex-wrap items-center justify-between gap-x-2 gap-y-1">
           <View className="flex-row items-center gap-1.5">
-            <Icon name="Waves" size={14} color={avgMeta.color === '#94A3B8' ? BENTO_INK_TEXT.secondary : avgMeta.color} strokeWidth={2.2} />
+            <Icon name="Waves" size={14} color={avg.level === 'low' || avg.level === 'calm' ? BENTO_INK_TEXT.secondary : avgMeta.color} strokeWidth={2.2} />
             <Text variant="label" className="text-[10.5px]" style={{ color: BENTO_INK_TEXT.muted, letterSpacing: 0.8 }}>
               Wave stats · last 7 days
             </Text>
@@ -94,8 +93,8 @@ export function WaveStats({ refreshKey = 0, index = 0, className, compact = fals
               <Text variant="body" className="text-[12px]" style={{ color: BENTO_INK_TEXT.muted }}>
                 {isPhone || compact ? 'Week' : "This week's tide"}
               </Text>
-              <Text variant="body" className="text-[14px] font-bold" style={{ color: avg.level === 'low' ? BENTO_INK_TEXT.primary : avgMeta.color }}>
-                {avgMeta.label} · {avg.score}
+              <Text variant="body" className="text-[14px] font-bold" style={{ color: avg.level === 'low' || avg.level === 'calm' ? BENTO_INK_TEXT.primary : avgMeta.color }}>
+                {avgMeta.label} · ~{avg.score}/day
               </Text>
             </View>
           )}
@@ -112,14 +111,14 @@ export function WaveStats({ refreshKey = 0, index = 0, className, compact = fals
                 onPress={() => setSelected(day.date)}
                 onHoverIn={() => setSelected(day.date)}
                 accessibilityRole="button"
-                accessibilityLabel={loading ? 'Loading' : `${day.label}: ${WAVE_META[day.level].label}, score ${day.score}`}
+                accessibilityLabel={loading ? 'Loading' : `${day.label}: ${WAVE_META[day.level].label}, ${day.score} done`}
                 className={cn('flex-1 items-center gap-1 rounded-2xl py-1.5', isActive && 'bg-[rgba(255,255,255,0.07)]')}
               >
                 <WaveGlyph level={day.level} size={isPhone ? 38 : compact ? 42 : 56} dim={loading} />
                 <Text variant="body" className={cn('text-[11px]', isToday ? 'font-bold' : 'font-medium')} style={{ color: isToday ? BENTO_INK_TEXT.primary : BENTO_INK_TEXT.secondary }}>
                   {loading ? ' ' : isToday ? 'Today' : day.label}
                 </Text>
-                <Text variant="body" className={cn('font-semibold', isPhone || compact ? 'text-[9px]' : 'text-[10px]')} numberOfLines={1} style={{ color: day.level === 'low' ? BENTO_INK_TEXT.muted : WAVE_META[day.level].color }}>
+                <Text variant="body" className={cn('font-semibold', isPhone || compact ? 'text-[9px]' : 'text-[10px]')} numberOfLines={1} style={{ color: day.level === 'low' || day.level === 'calm' ? BENTO_INK_TEXT.muted : WAVE_META[day.level].color }}>
                   {loading ? ' ' : WAVE_META[day.level].label}
                 </Text>
               </Pressable>
@@ -131,7 +130,7 @@ export function WaveStats({ refreshKey = 0, index = 0, className, compact = fals
           {!loading && (
             <>
               <Text variant="body" className="text-[12px] font-semibold" style={{ color: BENTO_INK_TEXT.primary }}>
-                {active.date === todayKey ? 'Today' : active.label} · {active.score}
+                {active.date === todayKey ? 'Today' : active.label} · {active.score} done
               </Text>
               <Text variant="body" className="flex-1 text-[12px]" style={{ color: BENTO_INK_TEXT.secondary }} numberOfLines={1}>
                 {breakdown(active)}
